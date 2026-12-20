@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>COCO-Lite: attested open-weight LLMs, sealed in your own container</title>
+  <meta name="description" content="Run open-weight models like Qwen on hardware you control. Model keys and private context are released only after the container proves it is the exact software you registered.">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0c0c0e" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="COCO-Lite">
+  <meta property="og:description" content="Attested open-weight LLMs. Sealed in your own container.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="/" aria-label="COCO-Lite home">
+        <picture><source srcset="/assets/logo-mark-bright.svg" media="(prefers-color-scheme: dark)"><img src="/assets/logo-mark.svg" alt="" width="20" height="24"></picture>
+        <span>COCO<em>-Lite</em></span>
+      </a>
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#how">How it works</a>
+        <a href="#use">Ways to use it</a>
+        <a href="#security">Security</a>
+        <a href="#models">Models</a>
+      </nav>
+      <a class="btn btn-small" href="#start">Get started</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow">Open source · MIT or Apache-2.0</p>
+          <h1>Private AI that proves it before it sees your data.</h1>
+          <p class="lede">COCO-Lite runs open-weight models such as Qwen on hardware you control. The model key, API key and any private context are released only after the container proves it is the exact software you registered.</p>
+          <div class="actions">
+            <a class="btn" href="#start">Get started</a>
+            <a class="btn btn-quiet" href="#security">Read the threat model</a>
+          </div>
+        </div>
+
+        <figure class="report" aria-label="Example isolation report from the desktop app">
+          <figcaption>
+            <span class="dot ok"></span>Sealed
+            <span class="report-src">Desktop app · Isolation report</span>
+          </figcaption>
+          <table>
+            <tr><td>Connect to the internet<small>TCP to 1.1.1.1:443</small></td><td class="ok">Blocked</td></tr>
+            <tr><td>Look up a domain name<small>DNS query</small></td><td class="ok">Blocked</td></tr>
+            <tr><td>Read a file in your home folder</td><td class="ok">Blocked</td></tr>
+            <tr><td>Same test outside the sandbox<small>Confirms the test itself works</small></td><td>Reachable</td></tr>
+            <tr><td>Decrypted model location<small>Removed when the model stops</small></td><td>Memory disk</td></tr>
+          </table>
+        </figure>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap facts">
+        <div><b>No route</b><span>from the model to the internet</span></div>
+        <div><b>AES-256-GCM</b><span>model weights and saved results</span></div>
+        <div><b>X25519MLKEM768</b><span>hybrid post-quantum TLS</span></div>
+        <div><b>Rust</b><span>control plane, runtime and guest agent</span></div>
+      </div>
+    </section>
+
+    <section id="how" class="section">
+      <div class="wrap">
+        <h2>How it works</h2>
+        <p class="sub">Secrets are never baked into images. A Rust control plane hands them out one workload at a time, and only after checking what is running.</p>
+        <ol class="steps">
+          <li>
+            <span class="n">1</span>
+            <h3>Register</h3>
+            <p>You sign a registration with the hashes of the image, the guest agent, <code>llama-server</code> and its libraries.</p>
+          </li>
+          <li>
+            <span class="n">2</span>
+            <h3>Attest</h3>
+            <p>The workload answers a fresh nonce with its measurements. Any mismatch, replay or reused token gets nothing.</p>
+          </li>
+          <li>
+            <span class="n">3</span>
+            <h3>Release</h3>
+            <p>Keys arrive over mTLS with a single-use token. In TEE mode they are sealed to a key that exists only in the guest's memory.</p>
+          </li>
+          <li>
+            <span class="n">4</span>
+            <h3>Run sealed</h3>
+            <p>The model is decrypted into tmpfs and served on an internal network with a read-only filesystem and no swap.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="use" class="section alt">
+      <div class="wrap">
+        <h2>Three ways to use it</h2>
+        <div class="cards">
+          <article class="card">
+            <p class="tag">Desktop app · macOS prototype</p>
+            <h3>Chat without a terminal</h3>
+            <p>Press Start and chat. The model runs on the Mac's GPU inside a macOS sandbox with no network and no access to your files. Chats are saved encrypted with your key.</p>
+            <dl class="mini">
+              <div><dt>Reading prompts</dt><dd>363 tokens/s</dd></div>
+              <div><dt>Writing answers</dt><dd>22 tokens/s</dd></div>
+              <div><dt>Start to ready</dt><dd>about 31 s</dd></div>
+            </dl>
+            <p class="fine">Qwen3.5-9B Q4_K_M on an Apple M5 MacBook with 16 GB.</p>
+          </article>
+
+          <article class="card">
+            <p class="tag">Claude Code, Codex, Cursor</p>
+            <h3>A private worker for coding agents</h3>
+            <p>The cloud agent writes the instruction. COCO's local model reads the sensitive files and does the work. The result is saved encrypted and the agent gets only a receipt.</p>
+<pre><code><span class="c">$</span> coco task "List the risks" \
+    --file contracts/msa.md
+<span class="c"># saved encrypted; the agent
+# gets only a receipt</span></code></pre>
+          </article>
+
+          <article class="card">
+            <p class="tag">Your own services</p>
+            <h3>An OpenAI-compatible API</h3>
+            <p>Point existing code at the sealed workload. The inference key is generated per checkout and released only to a workload that passed attestation.</p>
+<pre><code><span class="c">$</span> export OPENAI_BASE_URL=\
+    http://localhost:9000/v1
+<span class="c">$</span> export OPENAI_API_KEY=$KEY
+<span class="c"># existing OpenAI clients now
+# talk to the sealed model</span></code></pre>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="security" class="section">
+      <div class="wrap">
+        <h2>What it protects, and what it doesn't</h2>
+        <p class="sub">We would rather be precise than impressive.</p>
+        <div class="split">
+          <div>
+            <h3 class="h-ok">Protects against</h3>
+            <ul class="list">
+              <li>Tampered binaries, images or libraries</li>
+              <li>Leaked or replayed tokens</li>
+              <li>Misconfiguration that exposes keys or weights</li>
+              <li>Accidental data exposure to unverified runtimes</li>
+              <li>The model reaching the internet or your files</li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="h-muted">Does not protect against</h3>
+            <ul class="list muted">
+              <li>A malicious host operator reading RAM in the default software-attestation mode</li>
+              <li>Compromise of the machine you run it on</li>
+            </ul>
+            <div class="callout">
+              <b>Hardware attestation is in progress.</b>
+              <code>ATTESTATION_MODE=tee</code> verifies AMD SEV-SNP and Intel TDX evidence through CNCF Trustee and wraps secrets with post-quantum HPKE. It is implemented and tested against fixtures; it has not yet run on SEV-SNP or TDX hardware.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="models" class="section alt">
+      <div class="wrap">
+        <h2>Models</h2>
+        <p class="sub">Pinned llama.cpp <code>b13524</code>. Weights keep their own licences; check each model card.</p>
+        <div class="table-wrap">
+          <table class="models">
+            <thead><tr><th>Preset</th><th>Model</th><th>Download</th><th>Memory</th></tr></thead>
+            <tbody>
+              <tr><td><code>tinyllama</code></td><td>TinyLlama 1.1B Chat, Q4_K_M</td><td>0.7 GB</td><td>4 GB</td></tr>
+              <tr><td><code>qwen3.5-9b</code></td><td>Qwen3.5-9B, Q4_K_M, 262K context</td><td>5.6 GB</td><td>10 GB</td></tr>
+              <tr><td><code>qwen3.5-9b-vision</code></td><td>Qwen3.5-9B with vision projector</td><td>6.6 GB</td><td>12 GB</td></tr>
+              <tr><td><code>qwen4-35b-a3b</code></td><td>Qwen4-35B-A3B MoE, about 3B active, Q4_K_M</td><td>33 GB</td><td>48 GB</td></tr>
+              <tr><td><code>qwen4-35b-a3b-q8</code></td><td>Qwen4-35B-A3B MoE, Q8_0</td><td>49 GB</td><td>64 GB</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="start" class="section">
+      <div class="wrap start">
+        <div>
+          <h2>Get started</h2>
+          <p class="sub">Needs Docker, curl, openssl and Python 3. The first run downloads the model, verifies it, encrypts it and builds the image.</p>
+          <p class="fine">COCO-Lite is in private preview. Contact EnclaveX Labs for source access.</p>
+        </div>
+<pre class="term"><code><span class="c"># one-time: download and encrypt the model</span>
+<span class="c">$</span> ./scripts/coco setup
+
+<span class="c"># start the sealed model and wait until it is ready</span>
+<span class="c">$</span> ./scripts/coco up
+
+<span class="c"># or run the full smoke test with Qwen3.5-9B</span>
+<span class="c">$</span> MODEL_PRESET=qwen3.5-9b ./RUNME.sh</code></pre>
+      </div>
+    </section>
+
+    <section class="section alt">
+      <div class="wrap">
+        <h2>Roadmap</h2>
+        <ol class="roadmap">
+          <li class="done"><b>MVP</b><span>Rust control plane, signed registration, mTLS, hardened Docker runtime</span></li>
+          <li class="done"><b>Hardening</b><span>Nonce attestation, single-use tokens, library measurement, streaming encryption, hash-chained audit log</span></li>
+          <li class="now"><b>Hardware attestation</b><span>SEV-SNP and TDX through Trustee, Kata confidential VMs</span></li>
+          <li><b>GPU confidential computing</b><span>NVIDIA Hopper and Blackwell attestation</span></li>
+          <li><b>Client-verifiable inference</b><span>Attested TLS and a transparency log of trusted measurements</span></li>
+          <li><b>Kubernetes</b><span>RuntimeClass, admission policy, multi-tenant isolation</span></li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span class="brand small"><picture><source srcset="/assets/logo-mark-bright.svg" media="(prefers-color-scheme: dark)"><img src="/assets/logo-mark.svg" alt="" width="14" height="17"></picture><span>COCO<em>-Lite</em></span></span>
+      <span>© 2026 EnclaveX Labs · Licensed MIT or Apache-2.0</span>
+      <span>This site uses no scripts, cookies or third-party requests.</span>
+    </div>
+  </footer>
+</body>
+</html>
