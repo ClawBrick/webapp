@@ -38,3 +38,10 @@ speed cards widening on hover) and switches off under `prefers-reduced-motion`.
 Headings use [Instrument Serif](https://github.com/Instrument/instrument-serif), served
 from `fonts/` as a Latin subset. It is licensed under the SIL Open Font License; see
 `fonts/InstrumentSerif-OFL.txt`.
+
+The sphere in "three ways in" (`assets/core.webp`) is rendered from procedural noise by
+`tools/render_core.py` (Python with numpy and Pillow):
+
+```bash
+python3 tools/render_core.py assets/core.webp 1000
+```
