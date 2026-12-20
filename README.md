@@ -24,3 +24,17 @@ python3 -m http.server 8000
 
 Keep clear space around the mark of at least half its width. Don't recolour it outside
 blue, black and white, and don't add effects.
+
+## Design
+
+Pale paper with a fine grain, hairline frames, corner figures in brackets, a condensed
+serif for headings, mono pills for buttons and labels, and navy blocks for the figures.
+Every figure on the page is a real measurement or a documented property of COCO; don't
+add numbers that aren't.
+
+All motion is CSS (the boot log typing, headings rising out of a blur on scroll, the
+speed cards widening on hover) and switches off under `prefers-reduced-motion`.
+
+Headings use [Instrument Serif](https://github.com/Instrument/instrument-serif), served
+from `fonts/` as a Latin subset. It is licensed under the SIL Open Font License; see
+`fonts/InstrumentSerif-OFL.txt`.
