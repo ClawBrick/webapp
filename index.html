@@ -19,12 +19,27 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/InstrumentSerif-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
 </head>
 <body>
+
+<!-- Floating section bar; app.js shows it once the hero scrolls away -->
+<nav class="dock" aria-label="Sections" hidden>
+  <a class="dock-brand" href="#top"><span class="dock-led" aria-hidden="true"></span>COCO-Lite</a>
+  <span class="dock-links">
+    <a href="#how">How</a>
+    <a href="#try">Try it</a>
+    <a href="#compare">Compare</a>
+    <a href="#security">Security</a>
+    <a href="#models">Models</a>
+  </span>
+  <a class="dock-cta" href="#start"><span aria-hidden="true">→</span> Get started</a>
+</nav>
+
 <main>
 
   <!-- Hero -->
-  <section class="hero page">
+  <section id="top" class="hero page">
     <div class="frame hero-frame">
       <nav class="topbar" aria-label="Main">
         <a class="chip brand" href="/" aria-label="COCO-Lite home">
@@ -32,7 +47,8 @@
         </a>
         <span class="topbar-links">
           <a class="chip" href="#how">How it works</a>
-          <a class="chip" href="#ways">Ways in</a>
+          <a class="chip" href="#try">Try it</a>
+          <a class="chip" href="#compare">Compare</a>
           <a class="chip" href="#security">Security</a>
           <a class="chip" href="#models">Models</a>
         </span>
@@ -42,9 +58,9 @@
       <div class="stat tl"><b>( 0 routes )</b><span>from the model to the internet</span></div>
       <div class="stat tr"><b>( AES-256-GCM )</b><span>model weights and saved results</span></div>
 
-      <div class="device" aria-hidden="true">
-        <div class="device-glow"></div>
-        <div class="device-body">
+      <div class="device">
+        <div class="device-glow" aria-hidden="true"></div>
+        <div class="device-body" aria-hidden="true">
           <div class="device-top"></div>
           <div class="screen">
             <div class="boot">
@@ -66,7 +82,8 @@
             <span class="led"></span>
           </div>
         </div>
-        <div class="device-shadow"></div>
+        <div class="device-shadow" aria-hidden="true"></div>
+        <button class="replay" type="button" hidden><span aria-hidden="true">↻</span> Boot it again</button>
       </div>
 
       <div class="stat bl"><b>( 31 s )</b><span>from Start to sealed, 9B model</span></div>
@@ -89,6 +106,63 @@
       <span class="link-line"></span>
       <div class="link-box"><b>( Run sealed )</b><span>no network, no files</span></div>
     </div>
+  </section>
+
+  <!-- Scroll story: the private things on a machine get sealed one by one -->
+  <section id="story" class="story" aria-labelledby="story-title">
+    <div class="story-stage">
+      <div class="seal" aria-hidden="true">
+        <p class="seal-pill"><span class="seal-led"></span><span class="seal-text">waiting for proof</span></p>
+        <ol class="seal-slots"><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ol>
+      </div>
+
+      <p class="story-intro">9:02 am. on your machine, in the clear:</p>
+
+      <ul class="sc-list">
+        <li class="sc sc1"><div class="sc-in win">
+          <p class="sc-bar"><i></i><i></i><i></i><span>msa_acme_v3.md</span></p>
+          <p class="sc-body">“…total liability is capped at two times the annual fees…”</p>
+        </div></li>
+        <li class="sc sc2"><div class="sc-in note">
+          <p class="sc-hand">patient_notes.txt</p>
+          <p class="sc-body">BP 142/91. Start lisinopril, review in 2 weeks.</p>
+        </div></li>
+        <li class="sc sc3"><div class="sc-in win">
+          <p class="sc-bar"><i></i><i></i><i></i><span>salaries_2027.xlsx</span></p>
+          <p class="sc-grid" aria-label="A spreadsheet of salaries"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></p>
+        </div></li>
+        <li class="sc sc4"><div class="sc-in key">
+          <p class="sc-k">secrets/model-key</p>
+          <p class="sc-body"><code>9c41 e07a 52b8 ··· 3f1d</code></p>
+        </div></li>
+        <li class="sc sc5"><div class="sc-in file">
+          <p class="sc-icon" aria-hidden="true">GGUF</p>
+          <p class="sc-body"><b>qwen3.5-9b.gguf</b><span>5.6 GB of model weights</span></p>
+        </div></li>
+        <li class="sc sc6"><div class="sc-in chat">
+          <p class="sc-k">you, 9:01</p>
+          <p class="sc-body">Summarise the board memo and flag anything about the layoffs.</p>
+        </div></li>
+        <li class="sc sc7"><div class="sc-in alert">
+          <p class="sc-k"><span class="sc-dot" aria-hidden="true"></span>Claude Code</p>
+          <p class="sc-body">wants to read <code>contracts/</code></p>
+        </div></li>
+      </ul>
+
+      <p class="story-count" aria-hidden="true">in the clear <b>7</b></p>
+
+      <div class="story-end">
+        <p class="eyebrow">Then COCO starts</p>
+        <h2 id="story-title" class="display">nothing left <br>in the clear</h2>
+        <p class="sub">Weights, keys, files and answers are ciphertext at rest. They become plaintext only in sealed memory, after the software proves it is the build you approved.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Manifesto: words light up as it scrolls through -->
+  <section class="page section manifesto">
+    <p class="eyebrow">Why it exists</p>
+    <p class="manifesto-text">Most private AI asks you to trust the machine. COCO checks it. The model key stays locked until the software proves it is exactly what you approved. Then the model runs with no route to the internet and no view of your files, and the only thing that leaves is a receipt.</p>
   </section>
 
   <!-- How it works -->
@@ -153,6 +227,56 @@
     </ol>
   </section>
 
+  <!-- Attestation playground (app.js); made-up values, same rules as the control plane -->
+  <section id="try" class="page section">
+    <header class="head">
+      <p class="eyebrow">Try it · runs in your browser on made-up values</p>
+      <h2 class="display reveal">now try to fool it</h2>
+      <p class="sub">Break something, then run attestation. These are the checks the control plane makes before it releases a single key.</p>
+    </header>
+
+    <div class="sim frame">
+      <div class="sim-side">
+        <p class="tag">Measurements</p>
+        <table class="sim-hashes">
+          <thead><tr><th scope="col">Part</th><th scope="col">Registered</th><th scope="col">Running now</th></tr></thead>
+          <tbody>
+            <tr><td>guest-agent</td><td><code>4be19d07…a90c</code></td><td><code>4be19d07…a90c</code></td></tr>
+            <tr class="sim-app"><td>llama-server + libs</td><td><code>77c2b4e1…19fd</code></td><td><code class="sim-run">77c2b4e1…19fd</code></td></tr>
+            <tr><td>packages</td><td><code>e05d6a3c…3b71</code></td><td><code>e05d6a3c…3b71</code></td></tr>
+          </tbody>
+        </table>
+
+        <p class="tag">Break something</p>
+        <div class="sim-toggles">
+          <button type="button" class="tog" data-t="lib" aria-pressed="false"><b>Swap libllama.so</b><span>a patched library that copies prompts</span></button>
+          <button type="button" class="tog" data-t="nonce" aria-pressed="false"><b>Replay an old proof</b><span>reuse yesterday's valid nonce</span></button>
+          <button type="button" class="tog" data-t="token" aria-pressed="false"><b>Reuse a spent token</b><span>captured from an earlier run</span></button>
+          <button type="button" class="tog" data-t="secret" aria-pressed="false"><b>Ask for one more secret</b><span>request <code>prod-db-password</code></span></button>
+        </div>
+        <p class="sim-actions">
+          <button type="button" class="chip chip-solid" data-run><span aria-hidden="true">→</span> Run attestation</button>
+          <button type="button" class="chip" data-reset>Reset</button>
+        </p>
+      </div>
+
+      <div class="sim-console">
+        <ol class="sim-steps">
+          <li data-s="challenge"><b>Challenge</b><span>fresh 32-byte nonce, single use, 60 s</span></li>
+          <li data-s="measure"><b>Measure</b><span>hash the agent, llama-server with its libraries, and packages</span></li>
+          <li data-s="compare"><b>Compare</b><span>against the HMAC-signed registration</span></li>
+          <li data-s="token"><b>Token</b><span>single use, 120 s, this workload only</span></li>
+          <li data-s="secrets"><b>Secrets</b><span>model-key and inference-api-key over mTLS</span></li>
+          <li data-s="seal"><b>Seal</b><span>decrypt into RAM, start the locked-down server</span></li>
+        </ol>
+        <p class="sim-result" role="status" aria-live="polite">Press Run attestation.</p>
+        <p class="sim-log-title">Audit log · each entry hashes the one before</p>
+        <ol class="sim-log"><li><span>#0041</span> REGISTERED <i>demo-llm</i></li></ol>
+      </div>
+      <p class="sim-nojs fine center">This playground needs JavaScript. The steps above are what the control plane checks.</p>
+    </div>
+  </section>
+
   <!-- Dark block: ways in + speed -->
   <section id="ways" class="page">
     <div class="navy">
@@ -194,14 +318,14 @@
           <p class="tag">Claude Code · Codex · Cursor</p>
           <h3>A private worker for agents</h3>
           <p>The cloud agent writes the instruction. COCO's local model reads the sensitive files and does the work. The agent gets only a receipt.</p>
-<pre><code><span class="c">$</span> coco task "List the risks" \
+<pre data-copy='coco task "List the risks" --file contracts/msa.md'><code><span class="c">$</span> coco task "List the risks" \
     --file contracts/msa.md</code></pre>
         </article>
         <article class="way">
           <p class="tag">Your own services</p>
           <h3>An OpenAI-compatible API</h3>
           <p>Point existing code at the sealed workload. The key is generated per checkout and released only after attestation.</p>
-<pre><code><span class="c">$</span> export OPENAI_BASE_URL=\
+<pre data-copy="export OPENAI_BASE_URL=http://localhost:9000/v1"><code><span class="c">$</span> export OPENAI_BASE_URL=\
     http://localhost:9000/v1</code></pre>
         </article>
       </div>
@@ -290,6 +414,87 @@
     </div>
   </section>
 
+  <!-- Plain llama.cpp vs COCO. Without JS every situation shows; app.js turns the list into tabs -->
+  <section id="compare" class="page section">
+    <header class="head">
+      <p class="eyebrow">Plain llama.cpp or COCO</p>
+      <h2 class="display reveal">same model, <br>different guarantees</h2>
+      <p class="sub">Alone, offline, on a machine you trust, plain llama.cpp gets close. The gap opens when files get copied, software gets swapped, agents join in or someone asks for proof. Pick a situation.</p>
+    </header>
+
+    <div class="cmp">
+      <div class="cmp-picks" role="tablist" aria-label="Situations" hidden>
+        <button type="button" role="tab" class="cmp-pick" aria-selected="true">A backup leaks</button>
+        <button type="button" role="tab" class="cmp-pick" aria-selected="false">A library is swapped</button>
+        <button type="button" role="tab" class="cmp-pick" aria-selected="false">A port is left open</button>
+        <button type="button" role="tab" class="cmp-pick" aria-selected="false">An agent uses the model</button>
+        <button type="button" role="tab" class="cmp-pick" aria-selected="false">The model goes online</button>
+        <button type="button" role="tab" class="cmp-pick" aria-selected="false">A client asks for proof</button>
+        <button type="button" role="tab" class="cmp-pick" aria-selected="false">You alone, offline</button>
+      </div>
+
+      <div class="cmp-rows">
+        <div class="cmp-row">
+          <h3 class="cmp-q">A backup or synced folder leaks</h3>
+          <article class="cmp-card"><p class="tag">Plain llama.cpp</p><p class="cmp-v bad">Exposed</p><p>Model weights and saved answers are plain files. A Time Machine copy, a synced folder or an old drive carries them out.</p></article>
+          <article class="cmp-card coco"><p class="tag">COCO</p><p class="cmp-v good">Ciphertext only</p><p>Those folders hold AES-256-GCM ciphertext. The key stays in <code>secrets/</code> or the control plane, and plaintext exists only in RAM.</p></article>
+        </div>
+        <div class="cmp-row">
+          <h3 class="cmp-q">Someone swaps llama-server or a library</h3>
+          <article class="cmp-card"><p class="tag">Plain llama.cpp</p><p class="cmp-v bad">Runs anyway</p><p>The server loads whatever is on disk. A patched <code>libllama.so</code> that copies prompts would run without a warning.</p></article>
+          <article class="cmp-card coco"><p class="tag">COCO</p><p class="cmp-v good">Refused</p><p>The app hash covers <code>llama-server</code> and every <code>lib*.so</code>. One changed byte and no key is released, so the model never decrypts.</p></article>
+        </div>
+        <div class="cmp-row">
+          <h3 class="cmp-q">The web UI or a port is left open</h3>
+          <article class="cmp-card"><p class="tag">Plain llama.cpp</p><p class="cmp-v warn">One flag away</p><p>Defaults include a web UI and a slots endpoint that can show other people's prompts. A wrong flag or bind address exposes them.</p></article>
+          <article class="cmp-card coco"><p class="tag">COCO</p><p class="cmp-v good">Locked down</p><p>The guest always adds <code>--no-webui</code>, <code>--no-slots</code> and an API key, and refuses tool, MCP, download and RPC flags before it starts.</p></article>
+        </div>
+        <div class="cmp-row">
+          <h3 class="cmp-q">Claude Code or Codex uses the local model</h3>
+          <article class="cmp-card"><p class="tag">Plain llama.cpp</p><p class="cmp-v bad">Agent sees it all</p><p>The agent sends the file and reads the answer, so your data ends up in its cloud context anyway. Offline doesn't help here.</p></article>
+          <article class="cmp-card coco"><p class="tag">COCO</p><p class="cmp-v good">Receipt only</p><p><code>coco task</code> reads the files on your machine and saves the result encrypted. The agent gets back a receipt.</p></article>
+        </div>
+        <div class="cmp-row">
+          <h3 class="cmp-q">The model tries to reach the internet</h3>
+          <article class="cmp-card"><p class="tag">Plain llama.cpp</p><p class="cmp-v warn">Unchecked</p><p>It is offline only if you set it up that way, and nothing tells you when that changes.</p></article>
+          <article class="cmp-card coco"><p class="tag">COCO</p><p class="cmp-v good">Tested</p><p>No route out of the internal network. The desktop app shows Sealed only after live internet, DNS and home-folder probes fail inside the sandbox.</p></article>
+        </div>
+        <div class="cmp-row">
+          <h3 class="cmp-q">A client or auditor asks for proof</h3>
+          <article class="cmp-card"><p class="tag">Plain llama.cpp</p><p class="cmp-v warn">“Trust me”</p><p>You can describe your setup, but you can't show it.</p></article>
+          <article class="cmp-card coco"><p class="tag">COCO</p><p class="cmp-v good">Evidence</p><p>Signed registrations, a hash-chained audit log and, in TEE mode, a report signed by the CPU.</p></article>
+        </div>
+        <div class="cmp-row">
+          <h3 class="cmp-q">You alone, on your own laptop, offline</h3>
+          <article class="cmp-card"><p class="tag">Plain llama.cpp</p><p class="cmp-v good">Fine</p><p>One user, full-disk encryption, no agents and nobody to convince: plain llama.cpp is close to enough.</p></article>
+          <article class="cmp-card coco"><p class="tag">COCO</p><p class="cmp-v">Small extra</p><p>You still get tamper checks and encrypted files, but the gap is smallest here. Use whichever you prefer.</p></article>
+        </div>
+      </div>
+
+      <div class="cmp-table-wrap">
+        <table class="cmp-table">
+          <caption class="eyebrow">Every difference at a glance</caption>
+          <thead><tr><th scope="col"><span class="sr">Area</span></th><th scope="col">Plain llama.cpp</th><th scope="col">COCO</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Model file on disk</th><td>Plain file</td><td>Encrypted, decrypted only into RAM</td></tr>
+            <tr><th scope="row">Offline</th><td>Assumed</td><td>Enforced and tested</td></tr>
+            <tr><th scope="row">Server settings</th><td>Defaults, web UI and slots on</td><td>Locked down, risky flags refused</td></tr>
+            <tr><th scope="row">Swapped binary or library</th><td>Runs silently</td><td>No key, shuts down</td></tr>
+            <tr><th scope="row">Results and chats</th><td>Plain text</td><td>Encrypted with your key</td></tr>
+            <tr><th scope="row">Cloud agents</th><td>See files and answers</td><td>Get a receipt</td></tr>
+            <tr><th scope="row">Proof for others</th><td>Your word</td><td>Audit log, CPU-signed report in TEE mode</td></tr>
+            <tr><th scope="row">When a check fails</th><td>Keeps running</td><td>Stops, no weaker fallback</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout cmp-note">
+        <p class="tag">Honest note</p>
+        <p><b>Where COCO adds little.</b> On the desktop app the key sits in <code>secrets/</code> on the same machine, so it protects copies of your files, not someone already signed in as you. Protection from a hostile host needs hardware attestation, which is built but has not yet run on SEV-SNP or TDX hardware.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- Security -->
   <section id="security" class="page section">
     <header class="head">
@@ -330,12 +535,24 @@
       <p class="sub">Bar height is the memory each preset needs. Weights keep their own licences; check each model card.</p>
     </header>
 
+    <div class="fit" hidden>
+      <span class="fit-label">Memory in your machine</span>
+      <span class="fit-opts" role="group" aria-label="Memory in your machine">
+        <button type="button" aria-pressed="false" data-gb="8">8 GB</button>
+        <button type="button" aria-pressed="false" data-gb="16">16 GB</button>
+        <button type="button" aria-pressed="false" data-gb="32">32 GB</button>
+        <button type="button" aria-pressed="false" data-gb="64">64 GB</button>
+        <button type="button" aria-pressed="false" data-gb="128">128 GB</button>
+      </span>
+      <span class="fit-out" aria-live="polite"></span>
+    </div>
+
     <ol class="models">
-      <li class="m m1"><span class="m-name">TinyLlama 1.1B</span><div class="m-box"><i>/ 01 /</i><code>tinyllama</code><span>0.7 GB download</span><b>4 GB</b></div></li>
-      <li class="m m2 on"><span class="m-name">Qwen3.5-9B</span><div class="m-box"><i>/ 02 /</i><code>qwen3.5-9b</code><span>5.6 GB download <br>262K context</span><em class="chip chip-flat">Default</em><b>10 GB</b></div></li>
-      <li class="m m3"><span class="m-name">Qwen3.5-9B Vision</span><div class="m-box"><i>/ 03 /</i><code>qwen3.5-9b-vision</code><span>6.6 GB download</span><b>12 GB</b></div></li>
-      <li class="m m4"><span class="m-name">Qwen4-35B-A3B</span><div class="m-box"><i>/ 04 /</i><code>qwen4-35b-a3b</code><span>33 GB download <br>MoE, about 3B active</span><b>48 GB</b></div></li>
-      <li class="m m5"><span class="m-name">Qwen4-35B-A3B Q8</span><div class="m-box"><i>/ 05 /</i><code>qwen4-35b-a3b-q8</code><span>49 GB download</span><b>64 GB</b></div></li>
+      <li data-need="4" class="m m1"><span class="m-name">TinyLlama 1.1B</span><div class="m-box"><i>/ 01 /</i><code>tinyllama</code><span>0.7 GB download</span><b>4 GB</b></div></li>
+      <li data-need="10" class="m m2 on"><span class="m-name">Qwen3.5-9B</span><div class="m-box"><i>/ 02 /</i><code>qwen3.5-9b</code><span>5.6 GB download <br>262K context</span><em class="chip chip-flat">Default</em><b>10 GB</b></div></li>
+      <li data-need="12" class="m m3"><span class="m-name">Qwen3.5-9B Vision</span><div class="m-box"><i>/ 03 /</i><code>qwen3.5-9b-vision</code><span>6.6 GB download</span><b>12 GB</b></div></li>
+      <li data-need="48" class="m m4"><span class="m-name">Qwen4-35B-A3B</span><div class="m-box"><i>/ 04 /</i><code>qwen4-35b-a3b</code><span>33 GB download <br>MoE, about 3B active</span><b>48 GB</b></div></li>
+      <li data-need="64" class="m m5"><span class="m-name">Qwen4-35B-A3B Q8</span><div class="m-box"><i>/ 05 /</i><code>qwen4-35b-a3b-q8</code><span>49 GB download</span><b>64 GB</b></div></li>
     </ol>
   </section>
 
@@ -349,7 +566,7 @@
         <p class="fine">COCO-Lite is in private preview. Contact EnclaveX Labs for source access.</p>
       </div>
       <div class="term">
-<pre><code><span class="c"># one-time: download and encrypt the model</span>
+<pre data-copy="./scripts/coco setup&#10;./scripts/coco up"><code><span class="c"># one-time: download and encrypt the model</span>
 <span class="p">$</span> ./scripts/coco setup
 
 <span class="c"># start the sealed model and wait until it is ready</span>
@@ -386,7 +603,7 @@
     <h2 class="display reveal">your data stays put. <br>let’s seal it.</h2>
     <p><a class="chip chip-glass" href="#start"><span aria-hidden="true">→</span> Get started</a></p>
     <div class="foot-row">
-      <span class="foot-chips"><span class="chip chip-dark">MIT or Apache-2.0</span><span class="chip chip-dark">No scripts</span><span class="chip chip-dark">No cookies</span></span>
+      <span class="foot-chips"><span class="chip chip-dark">MIT or Apache-2.0</span><span class="chip chip-dark">No trackers</span><span class="chip chip-dark">No cookies</span></span>
       <span class="foot-copy"><img src="/assets/logo-mark-white.svg" alt="" width="10" height="12">© 2026 EnclaveX Labs</span>
     </div>
   </div>

@@ -3,9 +3,10 @@
 Website for [COCO-Lite](https://github.com/EnclaveX-Labs/COCO): attested open-weight LLMs,
 sealed in your own container.
 
-Plain HTML and CSS. No build step, no scripts, no cookies and no third-party requests.
-Deployed on Vercel; `vercel.json` sets a strict Content-Security-Policy and other security
-headers.
+Plain HTML and CSS, plus one small first-party script (`app.js`) for the interactive parts.
+No build step, no dependencies, no cookies, no storage and no third-party requests.
+Deployed on Vercel; `vercel.json` sets a strict Content-Security-Policy (scripts from this
+origin only) and other security headers.
 
 ## Local preview
 
@@ -32,8 +33,19 @@ serif for headings, mono pills for buttons and labels, and navy blocks for the f
 Every figure on the page is a real measurement or a documented property of COCO; don't
 add numbers that aren't.
 
-All motion is CSS (the boot log typing, headings rising out of a blur on scroll, the
-speed cards widening on hover) and switches off under `prefers-reduced-motion`.
+CSS handles the boot log typing, headings rising out of a blur on scroll and the speed
+cards widening on hover. `app.js` adds the rest:
+
+- a floating section bar once the hero scrolls away;
+- the scroll story, where files on a machine fly into the seal one by one;
+- the manifesto whose words light up as it scrolls through;
+- the attestation playground ("now try to fool it"), which runs the control plane's
+  checks on made-up values in the browser;
+- the plain llama.cpp vs COCO situations as tabs, the memory picker for models, and
+  copy buttons on commands.
+
+Every part reads in full without JavaScript, and motion switches off under
+`prefers-reduced-motion`.
 
 Headings use [Instrument Serif](https://github.com/Instrument/instrument-serif), served
 from `fonts/` as a Latin subset. It is licensed under the SIL Open Font License; see
