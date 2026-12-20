@@ -1,0 +1,94 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Instrument Serif"; src: url("../fonts/InstrumentSerif-Regular.woff2") format("woff2"); }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1200px; height: 630px; overflow: hidden; }
+body {
+  background:
+    radial-gradient(48% 70% at 76% 58%, rgba(80, 135, 195, .42), transparent 70%),
+    radial-gradient(60% 50% at 20% 0%, rgba(80, 130, 180, .14), transparent 70%),
+    #1b2b3d;
+  color: #d6e2ee;
+  font-family: -apple-system, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  position: relative;
+}
+body::after {
+  content: ""; position: absolute; inset: 0;
+  background: url("../assets/grain.svg");
+  opacity: .22; mix-blend-mode: screen; filter: invert(1); pointer-events: none; z-index: 10;
+}
+.frame { position: absolute; inset: 22px; border: 1px solid #3b526b; border-radius: 8px; }
+.top {
+  position: absolute; top: 10px; left: 40px; right: 40px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 26px; padding: 0 10px; border-radius: 4px;
+  font: 700 12px/1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .07em; text-transform: uppercase;
+  background: #1f3247; border: 1px solid #4a6481; color: #d6e2ee;
+}
+.chip img { width: 11px; }
+.chip.light { background: #f4f8fb; color: #142334; border-color: #fff; }
+
+.copy { position: absolute; left: 64px; top: 128px; width: 600px; z-index: 5; }
+.eyebrow { font: 500 13px/1 -apple-system, Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #93a8bd; }
+h1 {
+  margin-top: 22px;
+  font: 400 84px/.94 "Instrument Serif", serif;
+  letter-spacing: -.035em;
+  color: #e6eef6;
+}
+.sub { margin-top: 26px; font-size: 19px; line-height: 1.45; color: #93a8bd; max-width: 470px; }
+
+.stat { position: absolute; font-size: 13px; line-height: 1.45; color: #6c839b; z-index: 5; }
+.stat b { display: block; font-weight: 500; color: #d6e2ee; font-size: 14px; }
+.bl { left: 64px; bottom: 50px; }
+.bl2 { left: 290px; bottom: 50px; }
+
+.globe { position: absolute; left: 548px; top: 92px; width: 640px; height: 486px; }
+.globe svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.globe ellipse, .globe path { fill: none; }
+.back ellipse { stroke: rgba(214, 226, 238, .34); stroke-width: 1.3; }
+.front path { stroke: rgba(240, 246, 252, .92); stroke-width: 1.7; }
+.core { position: absolute; left: 160px; top: 83px; width: 320px; filter: drop-shadow(0 30px 40px rgba(4, 12, 22, .5)); }
+.pin { position: absolute; width: 0; height: 0; }
+.pin i { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 2px; background: #f2f7fb; box-shadow: 0 0 0 4px rgba(242,247,251,.18); }
+.pin span {
+  position: absolute; left: 0; top: 14px; transform: translateX(-50%); white-space: nowrap;
+  padding: 6px 9px 5px; border-radius: 3px;
+  font: 700 12px/1.2 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .05em; text-transform: uppercase;
+  color: #142334; background: #f4f8fb; border: 1px solid #fff; box-shadow: 0 8px 18px -6px rgba(2,10,20,.55);
+}
+.pin.side i { background: #9fb3c6; box-shadow: none; }
+.pin.side span { background: rgba(160,182,204,.85); color: #1a2c40; border-color: rgba(210,225,238,.55); box-shadow: none; }
+.pin.on i { box-shadow: 0 0 0 5px rgba(242,247,251,.22), 0 0 16px rgba(190,220,255,.9); }
+</style></head>
+<body>
+  <div class="frame"></div>
+  <div class="top">
+    <span class="chip"><img src="../assets/logo-mark-bright.svg" alt="">COCO-Lite</span>
+    <span class="chip">Open source · MIT or Apache-2.0</span>
+  </div>
+
+  <div class="copy">
+    <p class="eyebrow">Attested open-weight LLMs</p>
+    <h1>private AI that proves it before it sees your data</h1>
+    <p class="sub">Sealed in your own container. Keys are released only after the workload proves what it is.</p>
+  </div>
+
+  <div class="stat bl"><b>( 0 routes )</b>from the model to the internet</div>
+  <div class="stat bl2"><b>( AES-256-GCM )</b>model weights and saved results</div>
+
+  <!-- 640 x 486 box: sphere 320 at (320, 243); ring centre (320, 251), radii 246 x 66 -->
+  <div class="globe">
+    <svg class="back" viewBox="0 0 640 486"><ellipse cx="320" cy="251" rx="246" ry="66"/></svg>
+    <img class="core" src="../assets/core.webp" alt="">
+    <svg class="front" viewBox="0 0 640 486"><path d="M74 251A246 66 0 0 0 566 251"/></svg>
+    <span class="pin side" style="left:116px; top:288px"><i></i><span>Codex</span></span>
+    <span class="pin on" style="left:320px; top:317px"><i></i><span>Sealed · Desktop app</span></span>
+    <span class="pin side" style="left:524px; top:288px"><i></i><span>Claude Code</span></span>
+  </div>
+</body></html>
