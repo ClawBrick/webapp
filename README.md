@@ -14,6 +14,15 @@ origin only) and other security headers.
 python3 -m http.server 8000
 ```
 
+## Desktop download
+
+`download/COCO_<version>_aarch64.dmg` is the macOS installer built in the COCO repo with
+`./scripts/build-desktop-dmg.sh`, served from this site (`vercel.json` sends it as an
+attachment). To release a new build, replace the file and its `.sha256`, then update the
+version, size and SHA-256 in the Get started card and the two download links in
+`index.html`. Until the app is signed with a Developer ID and notarized, the card explains
+how to open it the first time.
+
 ## Brand assets
 
 | File | Use |
