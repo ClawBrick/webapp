@@ -1,6 +1,6 @@
 # coco-web
 
-Website for [COCO-Lite](https://github.com/EnclaveX-Labs/COCO): attested open-weight LLMs,
+Website for [COCO](https://github.com/EnclaveX-Labs/COCO): attested open-weight LLMs,
 sealed in your own container.
 
 Plain HTML and CSS, plus one small first-party script (`app.js`) for the interactive parts.
@@ -28,35 +28,45 @@ blue, black and white, and don't add effects.
 
 ## Design
 
-Pale paper with a fine grain, hairline frames, corner figures in brackets, a condensed
-serif for headings, mono pills for buttons and labels, and navy blocks for the figures.
-Every figure on the page is a real measurement or a documented property of COCO; don't
-add numbers that aren't.
+Paper and ink: cream paper, COCO blue as the only ink, Instrument Serif for the voice with
+a faded second line, monospace for labels, square buttons with arrows and dashed rules. Deep
+ink panels hold the product. Every figure on the page is a real measurement or a documented
+property of COCO; don't add numbers that aren't.
 
-CSS handles the boot log typing, headings rising out of a blur on scroll and the speed
-cards widening on hover. `app.js` adds the rest:
+`app.js` adds the motion:
 
-- a floating section bar once the hero scrolls away;
-- the scroll story, where files on a machine fly into the seal one by one;
-- the manifesto whose words light up as it scrolls through;
-- the attestation playground ("now try to fool it"), which runs the control plane's
-  checks on made-up values in the browser;
-- the plain llama.cpp vs COCO situations as tabs, the memory picker for models, and
-  copy buttons on commands.
+- the hero bust, an engraving drawn in CSS (the ink image seen through hatching) with a sheet
+  of hex ciphertext that decrypts top-down; a pointer re-encrypts the part under it;
+- the film: a 47-second scripted demo of the desktop app (lock, seal, ask, cite, remember,
+  delegate, prove) with an edit-style deck: chapters, the scene line, label and value pairs,
+  and a clip timeline over a waveform with a playhead you can drag. Scenes are plain HTML;
+  timing lives in attributes: `data-at` and `data-out` (ms from the scene start), `data-type`
+  (typing), `data-stream` (word by word), `data-press`, `data-hit` and cursor paths in
+  `data-path`. It plays when on screen and stays paused under `prefers-reduced-motion`;
+- the attestation playground ("now try to fool it"), which runs the control plane's checks on
+  made-up values in the browser;
+- the memory picker for models, and copy buttons on commands.
 
-Every part reads in full without JavaScript, and motion switches off under
-`prefers-reduced-motion`.
+The page reads without JavaScript.
 
 Headings use [Instrument Serif](https://github.com/Instrument/instrument-serif), served
-from `fonts/` as a Latin subset. It is licensed under the SIL Open Font License; see
+from `fonts/`: the regular as a Latin subset and the italic as the upstream webfont. It is licensed under the SIL Open Font License; see
 `fonts/InstrumentSerif-OFL.txt`.
 
-The sphere in "three ways in" (`assets/core.webp`) is rendered from procedural noise by
-`tools/render_core.py` (Python with numpy and Pillow):
+### The statue
+
+Harpocrates, bronze, about 50 BCE, Cleveland Museum of Art 1972.6, released as CC0 through
+the museum's Open Access programme. `assets/harpocrates-ink.webp` is black ink whose alpha is
+the bust's tone, made from the museum's print image with two scripts (Python with numpy and
+Pillow):
 
 ```bash
-python3 tools/render_core.py assets/core.webp 1000
+python3 tools/statue_cutout.py 1972.6_print.jpg cut.png
+python3 tools/statue_ink.py cut.png ink.png preview.jpg
 ```
 
-The link preview (`og.jpg`, 1200 x 630) is rendered from `tools/og.html` with headless
+then save `ink.png` as WebP with its alpha channel.
+
+The sphere (`assets/core.webp`, rendered by `tools/render_core.py`) and the grain are used
+only by the link preview. `og.jpg` (1200 x 630) is rendered from `tools/og.html` with headless
 Chrome (`--allow-file-access-from-files --window-size=1200,630 --screenshot`).
