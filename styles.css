@@ -614,10 +614,10 @@ mark { background: rgba(29, 63, 230, .16); color: inherit; padding: 0 2px; }
 @media (max-width: 700px) { .models li { grid-template-columns: 40px 1fr; } .models li span:not(.m-n), .models em { grid-column: 2; } }
 
 /* ======================================================= START */
-.start-in { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; padding: 48px; background: var(--paper-2); }
+.start-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; padding: 48px; background: var(--paper-2); }
 .start .sub { margin-top: 24px; }
 .start .display { margin-top: 22px; }
-.ways { display: grid; gap: 16px; }
+.ways { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .ways article { padding: 22px; background: var(--paper); }
 .ways h3 { margin: 12px 0 6px; font: 400 26px/1.1 var(--serif); }
 .ways p:not(.tag) { color: var(--text-2); font-size: 15px; }
@@ -631,7 +631,7 @@ pre .c { color: rgba(238, 233, 221, .45); } pre .p { color: #7d93ff; }
 .dl-more summary::marker { color: var(--ink); }
 .dl-more p { margin-top: 10px; }
 .dl-sum { word-break: break-all; color: var(--text-2); }
-@media (max-width: 900px) { .start-in { grid-template-columns: 1fr; padding: 28px; } }
+@media (max-width: 900px) { .start-in { grid-template-columns: minmax(0, 1fr); padding: 28px; } }
 
 /* ======================================================= FOOTER */
 .foot { position: relative; max-width: calc(var(--wrap) + 2 * var(--pad)); margin: clamp(100px, 12vw, 170px) auto 0; padding: 0 var(--pad) 36px; overflow: hidden; }

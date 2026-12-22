@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>COCO: tell it everything. It tells no one.</title>
-  <meta name="description" content="COCO runs open-weight AI models sealed on your own machine: no internet, no access to your files, and keys released only after the software proves it is the build you approved.">
+  <meta name="description" content="COCO runs open-weight AI models sealed on your own machine: no internet, no access to your files, and a seal it tests at every start.">
   <meta name="theme-color" content="#f2ede2" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0a0e24" media="(prefers-color-scheme: dark)">
   <meta property="og:title" content="COCO: tell it everything. It tells no one.">
-  <meta property="og:description" content="Private AI, sealed on your own machine and proven before it sees your data.">
+  <meta property="og:description" content="Private AI, sealed on your own machine and tested before it sees your data.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://coco-web-rho.vercel.app/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="COCO: private AI that proves it before it sees your data">
+  <meta property="og:image:alt" content="COCO: private AI, sealed and tested before it sees your data">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -48,7 +48,7 @@
   <div class="hero-copy">
     <p class="badge"><span class="led" aria-hidden="true"></span>Open source · MIT or Apache-2.0</p>
     <h1 id="hero-title" class="display">Tell it everything. <span class="fade">It tells no one.</span></h1>
-    <p class="lede">COCO runs open-weight models like Qwen sealed on your own machine. No internet, no view of your files, and the model key is released only after the software proves it is the build you approved.</p>
+    <p class="lede">COCO runs open-weight models like Qwen sealed on your own machine. No internet and no view of your files, and it tests that seal every time it starts.</p>
     <p class="actions">
       <a class="btn btn-ink" href="#film"><span class="arr" aria-hidden="true">▸</span>Watch the film</a>
       <a class="btn btn-line" href="/download/COCO_0.1.2_aarch64.dmg" download><span class="arr" aria-hidden="true">↓</span>Download for Mac</a>
@@ -324,7 +324,7 @@
       </div>
       <p class="case-n">06 · Consultancies</p>
       <h3>Proof for your clients</h3>
-      <p>When a client asks how their data was handled, show signed registrations and a hash-chained audit log instead of a promise.</p>
+      <p>When a client asks how their data was handled, the Docker version gives you signed registrations and a hash-chained audit log to show instead of a promise.</p>
     </article>
   </div>
 </section>
@@ -345,9 +345,9 @@
 <!-- ===================================================== HOW -->
 <section id="how" class="section" aria-labelledby="how-title">
   <header class="head">
-    <p class="tag"><span aria-hidden="true">✳</span> How it works</p>
+    <p class="tag"><span aria-hidden="true">✳</span> How it works · Docker version</p>
     <h2 id="how-title" class="display">Four checks <span class="fade">before one token.</span></h2>
-    <p class="sub">Secrets are never baked into images. A Rust control plane hands them out one workload at a time, and only after checking exactly what is running.</p>
+    <p class="sub">Secrets are never baked into images. A Rust control plane hands them out one workload at a time, and only after checking exactly what is running. The Mac app has no control plane: it checks the model’s fingerprint when you add it, keeps the key on your Mac and tests its sandbox at every start.</p>
   </header>
 
   <ol class="steps">
@@ -409,11 +409,11 @@
       <thead><tr><th scope="col"><span class="sr">Situation</span></th><th scope="col">Plain llama.cpp</th><th scope="col">COCO</th></tr></thead>
       <tbody>
         <tr><th scope="row">A backup or synced folder leaks</th><td><b class="bad">Exposed</b>Weights and answers are plain files.</td><td><b class="good">Ciphertext only</b>Plaintext exists only in memory.</td></tr>
-        <tr><th scope="row">Someone swaps a library</th><td><b class="bad">Runs anyway</b>A patched <code>libllama.so</code> copies prompts silently.</td><td><b class="good">Refused</b>One changed byte and no key is released.</td></tr>
+        <tr><th scope="row">Someone swaps a library</th><td><b class="bad">Runs anyway</b>A patched <code>libllama.so</code> copies prompts silently.</td><td><b class="good">Refused in Docker</b>One changed byte and no key is released. The Mac app doesn’t check this yet.</td></tr>
         <tr><th scope="row">The web UI or a port is left open</th><td><b class="warn">One flag away</b>Defaults include a web UI and slots.</td><td><b class="good">Locked down</b>Risky flags are refused before start.</td></tr>
         <tr><th scope="row">An agent uses the model</th><td><b class="bad">Agent sees it all</b>Your data lands in its cloud context.</td><td><b class="good">Receipt only</b>Files are read locally, results encrypted.</td></tr>
         <tr><th scope="row">The model tries to go online</th><td><b class="warn">Unchecked</b>Offline only if you set it up that way.</td><td><b class="good">Tested</b>Live internet, DNS and file probes must fail.</td></tr>
-        <tr><th scope="row">A client asks for proof</th><td><b class="warn">“Trust me”</b>You can describe it, not show it.</td><td><b class="good">Evidence</b>Signed registrations and an audit log.</td></tr>
+        <tr><th scope="row">A client asks for proof</th><td><b class="warn">“Trust me”</b>You can describe it, not show it.</td><td><b class="good">Evidence in Docker</b>Signed registrations and an audit log. The Mac app shows its isolation report.</td></tr>
       </tbody>
     </table>
   </div>
@@ -422,8 +422,8 @@
     <div>
       <p class="tag">Protects against</p>
       <ol class="list">
-        <li>Tampered binaries, images or libraries</li>
-        <li>Leaked or replayed tokens</li>
+        <li>Tampered binaries, images or libraries (Docker version)</li>
+        <li>Leaked or replayed tokens (Docker version)</li>
         <li>Misconfiguration that exposes keys or weights</li>
         <li>The model reaching the internet or your files</li>
       </ol>
@@ -433,6 +433,7 @@
       <ol class="list muted">
         <li>A malicious host reading memory in the default software-attestation mode</li>
         <li>Someone already signed in as you on the same machine</li>
+        <li>A tampered copy of the Mac app, which can’t yet prove which build is running</li>
       </ol>
       <p class="note"><span class="led" aria-hidden="true"></span><span><b>In progress:</b> hardware attestation for AMD SEV-SNP and Intel TDX through CNCF Trustee is built and tested against fixtures, not yet on real hardware.</span></p>
     </div>
