@@ -51,7 +51,12 @@
   "redirects": [
     {
       "source": "/download/COCO_0.1.0_aarch64.dmg",
-      "destination": "/download/COCO_0.1.1_aarch64.dmg",
+      "destination": "/download/COCO_0.1.2_aarch64.dmg",
+      "permanent": false
+    },
+    {
+      "source": "/download/COCO_0.1.1_aarch64.dmg",
+      "destination": "/download/COCO_0.1.2_aarch64.dmg",
       "permanent": false
     }
   ]
