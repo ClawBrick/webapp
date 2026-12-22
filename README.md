@@ -12,7 +12,7 @@ other security headers.
 ## Deployment
 
 A push to `main` runs `.github/workflows/deploy.yml`: it builds the `Dockerfile` (nginx serving
-these files on port 3000), pushes `ghcr.io/clawbrick/webapp:main`, then connects to the server
+these files on port 3000), pushes `ghcr.io/clawbrick/website:main`, then connects to the server
 over SSH and replaces the `clawbrick-dev` container behind Traefik, which serves clawbrick.com
 with a Let's Encrypt certificate. Pull requests only build the image.
 
