@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 120" role="img" aria-label="ClawBrick-COCO">
+  <defs><mask id="coco-cut"><rect width="100" height="120" fill="#fff"/><path d="M-12 102 L21 71 Q28.5 64 38 64 H62 Q71.5 64 79 57 L114 24" stroke="#000" stroke-width="15" fill="none" stroke-linejoin="round"/></mask></defs>
+  <path fill="#1D3FE6" mask="url(#coco-cut)" d="M30 0H72A28 28 0 0 1 100 28V70A50 50 0 0 1 0 70V30A30 30 0 0 1 30 0Z"/>
+  <text x="124" y="80" fill="#111113" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="58" font-weight="700" letter-spacing="-1.5">COCO<tspan font-weight="400" fill-opacity=".6">-Lite</tspan></text>
+</svg>

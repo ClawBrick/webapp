@@ -1,161 +1,100 @@
-# ClawBrick
+# Website
 
-ClawBrick is a platform for easy deployment of openclaw agents. Additionally, Builders can publish and list skills that agents can use to integrate tools into their functionality.
+The site for ClawBrick-COCO (clawbrick.com): open-weight LLMs, sealed on your own machine.
+The product itself, including the desktop app, is in
+[ClawBrick/COCO-infra](https://github.com/ClawBrick/COCO-infra).
 
-There is also an option to pre-order Genevieve (a hardware unit) that hosts users' agents locally with open-source LLMs, ensuring data and inferences never leave their hardware. 
-
-## Features
-
-- **User Authentication**: Connect with Solana wallets and email via Reown AppKit
-- **Agent Deployment**: Create, configure, and manage openclaw agents
-- **Skills Marketplace**: Publish and discover skills to extend agent capabilities
-- **Hardware Pre-order**: Pre-order local hardware boxes for private AI inference
-
-## Tech Stack
-
-- **Framework**: Next.js 16 with App Router
-- **Language**: TypeScript
-- **Styling**: Tailwind CSS 4
-- **Package Manager**: pnpm
-- **Authentication**: Reown AppKit with Solana adapter
-- **Deployment**: GitHub Pages via GitHub Actions (Static Export)
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js 20+
-- pnpm
-- A Reown (formerly WalletConnect) project ID
-
-### Installation
-
-1. Clone the repository:
-```bash
-git clone https://github.com/clawbrick/webapp.git
-cd webapp
-```
-
-2. Install dependencies:
-```bash
-pnpm install
-```
-
-3. Copy the environment variables file:
-```bash
-cp .env.example .env.local
-```
-
-4. Fill in your environment variables:
-```env
-NEXT_PUBLIC_REOWN_PROJECT_ID=your_reown_project_id
-```
-
-5. Run the development server:
-```bash
-pnpm dev
-```
-
-6. Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-## Environment Variables
-
-| Variable | Description | Required |
-|----------|-------------|----------|
-| `NEXT_PUBLIC_REOWN_PROJECT_ID` | Your Reown project ID | Yes |
-
-## Project Structure
-
-```
-webapp/
-├── app/                    # Next.js App Router
-│   ├── agents/            # Agents page
-│   ├── skills/            # Skills marketplace page
-│   ├── preorder/          # Hardware pre-order page
-│   ├── globals.css        # Global styles
-│   ├── layout.tsx         # Root layout
-│   └── page.tsx           # Home page
-├── components/            # React components
-│   ├── Navbar.tsx         # Navigation bar
-│   └── Providers.tsx      # App providers (AppKit)
-├── lib/                   # Utility libraries
-│   ├── mock-db.ts         # Mock database (localStorage)
-│   └── utils.ts           # Helper functions
-├── supabase/              # Database
-│   └── schema.sql         # Database schema (for future server deployment)
-├── types/                 # TypeScript types
-│   └── index.ts           # Type definitions
-├── .github/workflows/     # CI/CD
-│   └── deploy.yml         # GitHub Actions workflow
-├── next.config.ts         # Next.js configuration
-└── package.json           # Dependencies
-```
+Plain HTML and CSS, plus one small first-party script (`app.js`) for the interactive parts.
+No build step, no dependencies, no cookies, no storage and no third-party requests.
+`deploy/headers.conf` sets a strict Content-Security-Policy (scripts from this origin only) and
+other security headers.
 
 ## Deployment
 
-This project is configured to deploy to GitHub Pages via GitHub Actions using static export.
+A push to `main` runs `.github/workflows/deploy.yml`: it builds the `Dockerfile` (nginx serving
+these files on port 3000), pushes `ghcr.io/clawbrick/webapp:main`, then connects to the server
+over SSH and replaces the `clawbrick-dev` container behind Traefik, which serves clawbrick.com
+with a Let's Encrypt certificate. Pull requests only build the image.
 
-### Setup
+Deployment is skipped until the repository variable `REMOTE_SERVER_ADDRESS` is set. The `prod`
+environment needs the secrets `SERVER_USERNAME`, `REMOTE_SERVER_KEY`, `SSH_PORT`,
+`GHCR_USERNAME` and `GHCR_TOKEN`. The server needs Docker, and Traefik on the `traefik_web`
+network.
 
-1. Go to your repository Settings → Pages
-2. Set Source to "GitHub Pages"
-3. Select "GitHub Actions" as the source
-4. Add the following secret in Settings → Secrets and variables → Actions:
-   - `NEXT_PUBLIC_REOWN_PROJECT_ID`: Your Reown project ID
-
-5. Push to the `main` or `master` branch to trigger deployment
-
-### Manual Deployment
-
-You can also trigger deployment manually from the Actions tab.
-
-### Local Build Test
-
-To test the static export locally:
+Try the container locally:
 
 ```bash
-pnpm build
-# Serve the dist folder
-npx serve dist
+docker build -t clawbrick-web . && docker run --rm -p 9083:3000 clawbrick-web
 ```
 
-## Architecture Notes
+## Local preview
 
-This implementation uses a **static export** approach suitable for GitHub Pages:
+```bash
+python3 -m http.server 8000
+```
 
-- **Client-side storage**: Uses localStorage for data persistence (mock database)
-- **Client-side auth**: Wallet-based authentication with Reown AppKit
-- **No server required**: All functionality works in the browser
+## Desktop download
 
-For a production deployment with a backend:
-1. Uncomment and configure the Supabase integration in `lib/supabase.ts`
-2. Set up the database using `supabase/schema.sql`
-3. Configure server environment variables
-4. Deploy to a platform supporting serverless functions (Vercel, Netlify, etc.)
+`download/ClawBrick-COCO_<version>_aarch64.dmg` is the macOS installer built in COCO-infra with
+`./scripts/build-desktop-dmg.sh`, served from this site (`deploy/nginx.conf`
+sends it as an attachment and redirects older links). To release a new build, replace the file and its `.sha256`, then update the
+version, size and SHA-256 in the Get started card and the two download links in
+`index.html`. Until the app is signed with a Developer ID and notarized, the card explains
+how to open it the first time.
 
-## Sample Data
+## Brand assets
 
-The app comes pre-loaded with sample skills:
-- Twitter Integration
-- Discord Bot
-- Data Analysis
-- Web Scraping
-- Solana Wallet
+| File | Use |
+|---|---|
+| `assets/logo-mark.svg` | Mark in COCO blue (`#1D3FE6`) |
+| `assets/logo-mark-black.svg`, `assets/logo-mark-white.svg` | Single-colour marks |
+| `assets/logo-light.svg`, `assets/logo-dark.svg` | Mark with wordmark, for light and dark backgrounds |
+| `favicon.svg`, `apple-touch-icon.png`, `og.jpg` | Browser icon, home-screen icon, link preview |
 
-## Contributing
+Keep clear space around the mark of at least half its width. Don't recolour it outside
+blue, black and white, and don't add effects.
 
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+## Design
 
-## License
+Paper and ink: cream paper, COCO blue as the only ink, Instrument Serif for the voice with
+a faded second line, monospace for labels, square buttons with arrows and dashed rules. Deep
+ink panels hold the product. Every figure on the page is a real measurement or a documented
+property of COCO; don't add numbers that aren't.
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+`app.js` adds the motion:
 
-## Acknowledgments
+- the hero bust, an engraving drawn in CSS (the ink image seen through hatching) with a sheet
+  of hex ciphertext that decrypts top-down; a pointer re-encrypts the part under it;
+- the film: a 47-second scripted demo of the desktop app (lock, seal, ask, cite, remember,
+  delegate, prove) with an edit-style deck: chapters, the scene line, label and value pairs,
+  and a clip timeline over a waveform with a playhead you can drag. Scenes are plain HTML;
+  timing lives in attributes: `data-at` and `data-out` (ms from the scene start), `data-type`
+  (typing), `data-stream` (word by word), `data-press`, `data-hit` and cursor paths in
+  `data-path`. It plays when on screen and stays paused under `prefers-reduced-motion`;
+- the attestation playground ("now try to fool it"), which runs the control plane's checks on
+  made-up values in the browser;
+- the memory picker for models, and copy buttons on commands.
 
-- [Reown](https://reown.com/) for the wallet connection SDK
-- [Next.js](https://nextjs.org/) for the framework
-- [Tailwind CSS](https://tailwindcss.com/) for styling
+The page reads without JavaScript.
+
+Headings use [Instrument Serif](https://github.com/Instrument/instrument-serif), served
+from `fonts/`: the regular as a Latin subset and the italic as the upstream webfont. It is licensed under the SIL Open Font License; see
+`fonts/InstrumentSerif-OFL.txt`.
+
+### The statue
+
+Harpocrates, bronze, about 50 BCE, Cleveland Museum of Art 1972.6, released as CC0 through
+the museum's Open Access programme. `assets/harpocrates-ink.webp` is black ink whose alpha is
+the bust's tone, made from the museum's print image with two scripts (Python with numpy and
+Pillow):
+
+```bash
+python3 tools/statue_cutout.py 1972.6_print.jpg cut.png
+python3 tools/statue_ink.py cut.png ink.png preview.jpg
+```
+
+then save `ink.png` as WebP with its alpha channel.
+
+The sphere (`assets/core.webp`, rendered by `tools/render_core.py`) and the grain are used
+only by the link preview. `og.jpg` (1200 x 630) is rendered from `tools/og.html` with headless
+Chrome (`--allow-file-access-from-files --window-size=1200,630 --screenshot`).
