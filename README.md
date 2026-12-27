@@ -38,8 +38,8 @@ python3 -m http.server 8000
 `download/ClawBrick-COCO_<version>_aarch64.dmg` is the macOS installer built in COCO-infra with
 `./scripts/build-desktop-dmg.sh`, served from this site (`deploy/nginx.conf`
 sends it as an attachment and redirects older links). To release a new build, replace the file and its `.sha256`, then update the
-version, size and SHA-256 in the Get started card and the two download links in
-`index.html`. Until the app is signed with a Developer ID and notarized, the card explains
+version, size and SHA-256 in the Start section and the two download links in
+`index.html`. Until the app is signed with a Developer ID and notarized, the questions explain
 how to open it the first time.
 
 ## Brand assets
@@ -56,45 +56,41 @@ blue, black and white, and don't add effects.
 
 ## Design
 
-Paper and ink: cream paper, COCO blue as the only ink, Instrument Serif for the voice with
-a faded second line, monospace for labels, square buttons with arrows and dashed rules. Deep
-ink panels hold the product. Every figure on the page is a real measurement or a documented
-property of COCO; don't add numbers that aren't.
+Flat blocks of cream paper, COCO blue (`#1D3FE6`), deep navy and a pale tint of the blue, with
+yellow for the one thing to notice. A light serif for the voice, a tight sans for the rest, and
+every picture drawn in halftone dots. Colours are variables at the top of `styles.css`; the
+pictures and the script have the same palette in `tools/dots.mjs` (`C`) and `app.js` (`PALETTE`).
+Every figure on the page is a real measurement or a documented property of COCO; don't add
+numbers that aren't.
 
 `app.js` adds the motion:
 
-- the hero bust, an engraving drawn in CSS (the ink image seen through hatching) with a sheet
-  of hex ciphertext that decrypts top-down; a pointer re-encrypts the part under it;
+- the dot pictures: each decrypts from noise when it first comes on screen, and scrambles under
+  a pointer. The script reads the dots from the SVG itself;
 - the film: a 47-second scripted demo of the desktop app (lock, seal, ask, cite, remember,
-  delegate, prove) with an edit-style deck: chapters, the scene line, label and value pairs,
-  and a clip timeline over a waveform with a playhead you can drag. Scenes are plain HTML;
+  delegate, prove) with a tab for each scene and a row of dots to scrub. Scenes are plain HTML;
   timing lives in attributes: `data-at` and `data-out` (ms from the scene start), `data-type`
   (typing), `data-stream` (word by word), `data-press`, `data-hit` and cursor paths in
   `data-path`. It plays when on screen and stays paused under `prefers-reduced-motion`;
-- the attestation playground ("now try to fool it"), which runs the control plane's checks on
+- the attestation playground ("Now try to fool it"), which runs the control plane's checks on
   made-up values in the browser;
 - the memory picker for models, and copy buttons on commands.
 
 The page reads without JavaScript.
 
-Headings use [Instrument Serif](https://github.com/Instrument/instrument-serif), served
-from `fonts/`: the regular as a Latin subset and the italic as the upstream webfont. It is licensed under the SIL Open Font License; see
-`fonts/InstrumentSerif-OFL.txt`.
+Headings use [Newsreader](https://github.com/productiontype/Newsreader) and text uses
+[Inter Tight](https://github.com/rsms/inter-tight), both as Latin variable webfonts served from
+`fonts/`. Both are under the SIL Open Font License; see the `-OFL.txt` files there.
 
-### The statue
+### The dot pictures
 
-Harpocrates, bronze, about 50 BCE, Cleveland Museum of Art 1972.6, released as CC0 through
-the museum's Open Access programme. `assets/harpocrates-ink.webp` is black ink whose alpha is
-the bust's tone, made from the museum's print image with two scripts (Python with numpy and
-Pillow):
+`node tools/dots.mjs` draws everything in `assets/dots/` (Node, no packages). The processor,
+padlock, plug, key, receipt and speech bubble are small 3D models, lit and then dithered. Icons
+are typed out as text in the script. `tools/wordmark.txt` is the footer's "COCO", one character
+per dot.
 
-```bash
-python3 tools/statue_cutout.py 1972.6_print.jpg cut.png
-python3 tools/statue_ink.py cut.png ink.png preview.jpg
-```
-
-then save `ink.png` as WebP with its alpha channel.
-
-The sphere (`assets/core.webp`, rendered by `tools/render_core.py`) and the grain are used
-only by the link preview. `og.jpg` (1200 x 630) is rendered from `tools/og.html` with headless
-Chrome (`--allow-file-access-from-files --window-size=1200,630 --screenshot`).
+`og.jpg` (1200 x 630) is rendered from `tools/og.html` with headless Chrome
+(`--allow-file-access-from-files --window-size=1200,630 --screenshot`). The files behind
+earlier versions are no longer used: `assets/core.webp`, `assets/grain.svg`,
+`assets/harpocrates-ink.webp`, `tools/render_core.py`, `tools/statue_cutout.py` and
+`tools/statue_ink.py`.

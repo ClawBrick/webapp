@@ -1,4 +1,4 @@
-/* COCO site behaviour. No dependencies, no network requests beyond this site's own
+/* ClawBrick-COCO site behaviour. No dependencies, no network requests beyond this site's own
    files, no cookies, no storage. The page reads in full without it; motion switches
    off under prefers-reduced-motion. */
 (() => {
@@ -12,7 +12,6 @@
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const ease = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-  const HEX = '0123456789abcdef';
   const rnd = s => s[(Math.random() * s.length) | 0];
   const hex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, '0')).join('');
   const short = h => `${h.slice(0, 8)}…${h.slice(-4)}`;
@@ -22,15 +21,11 @@
     if (text != null) e.textContent = text;
     return e;
   };
-  const inkColor = () => getComputedStyle(root).getPropertyValue('--ink').trim() || '#1d3fe6';
 
-  /* ---------- Nav: shadow once scrolled, highlight the current section ---------- */
+  /* ---------- Nav: highlight the current section ---------- */
 
   const nav = $('[data-nav]');
   if (nav) {
-    const onScroll = () => nav.classList.toggle('scrolled', scrollY > 8);
-    addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
     const links = $$('.nav-links a', nav);
     const visible = new Set();
     const spy = new IntersectionObserver(entries => {
@@ -47,7 +42,7 @@
   /* ---------- Reveal headings and cards as they arrive ---------- */
 
   if (!reduce) {
-    const items = $$('.head, .case, .steps li, .nums div, .ledger tbody tr');
+    const items = $$('.head, .card, .checks li, .nums div, .models > li, .flow-in li, .flow-out li');
     items.forEach(i => i.classList.add('reveal'));
     const io = new IntersectionObserver(entries => entries.forEach(e => {
       if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
@@ -55,153 +50,120 @@
     items.forEach(i => io.observe(i));
   }
 
-  /* ---------- Hero: cipher streaks in the background ---------- */
+  /* ---------- Dot pictures: they decrypt as they arrive, and re-encrypt under the pointer ---------- */
 
-  const field = $('.cipher-field');
-  const hero = $('.hero');
-  if (field && hero) {
-    const streak = () => {
-      const n = 10 + ((Math.random() * 26) | 0);
-      let s = '';
-      for (let i = 0; i < n; i++) s += Math.random() < .55 ? 'x' : rnd('=+-xX:');
-      return s;
-    };
-    const spans = [];
-    for (let i = 0; i < 9; i++) {
-      const s = el('span', '', streak());
-      s.style.left = `${(54 + Math.random() * 40).toFixed(1)}%`;
-      s.style.top = `${(6 + Math.random() * 86).toFixed(1)}%`;
-      s.style.opacity = (.07 + Math.random() * .14).toFixed(2);
-      field.append(s);
-      spans.push(s);
+  // Every picture is an SVG with one dot per cell (6 units a cell). The script reads the dots back
+  // from the image, plays them in on a canvas, then hands over to the image itself. After that the
+  // canvas only draws the scrambled dots around the pointer.
+  const PALETTE = ['#bcc7ff', '#1d3fe6', '#0c1440', '#fbf8f1', '#ffe066'];
+  const TAU = Math.PI * 2;
+
+  const readDots = img => {
+    const K = 12;                                   // pixels sampled per cell
+    const cols = Math.round(img.naturalWidth / 6), rows = Math.round(img.naturalHeight / 6);
+    const c = document.createElement('canvas');
+    c.width = cols * K; c.height = rows * K;
+    const x = c.getContext('2d', { willReadFrequently: true });
+    x.drawImage(img, 0, 0, c.width, c.height);
+    const d = x.getImageData(0, 0, c.width, c.height).data;
+    const at = (px, py) => { const i = (py * c.width + px) * 4; return d[i + 3] < 128 ? 0 : (d[i] << 16 | d[i + 1] << 8 | d[i + 2]) + 1; };
+    const near = (a, b) => a && b && Math.abs((a >> 16) - (b >> 16)) + Math.abs((a >> 8 & 255) - (b >> 8 & 255)) < 90;
+    const css = v => `#${(v - 1).toString(16).padStart(6, '0')}`;
+    const dots = [];
+    for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) {
+      // Walk out from the centre: one colour, then maybe a second one around it.
+      const cx = q * K + K / 2, cy = r * K + K / 2;
+      const inner = at(cx, cy);
+      if (!inner) continue;
+      let i = 1;
+      while (i < K / 2 && near(at(cx + i, cy), inner)) i++;
+      const outer = i < K / 2 ? at(Math.min(cx + K / 2 - 2, cx + i + 1), cy) : 0;
+      dots.push({ x: q + .5, y: r + .5, r: i / K, c: css(inner), o: outer && !near(outer, inner) ? css(outer) : '', wait: 0, heat: 0 });
     }
-    if (!reduce) {
-      let on = true;
-      new IntersectionObserver(([e]) => { on = e.isIntersecting; }).observe(hero);
-      setInterval(() => {
-        if (!on || document.hidden) return;
-        for (let k = 0; k < 3; k++) {
-          const s = rnd(spans);
-          const t = [...s.textContent];
-          for (let j = 0; j < 4; j++) t[(Math.random() * t.length) | 0] = rnd('=+-xX:01');
-          s.textContent = t.join('');
-        }
-      }, 140);
+    return { cols, rows, dots };
+  };
+
+  const paint = (ctx, groups) => {
+    for (const [colour, list] of groups) {
+      ctx.fillStyle = colour;
+      ctx.beginPath();
+      for (let i = 0; i < list.length; i += 3) { ctx.moveTo(list[i] + list[i + 2], list[i + 1]); ctx.arc(list[i], list[i + 1], list[i + 2], 0, TAU); }
+      ctx.fill();
     }
-  }
+  };
+  const put = (groups, colour, x, y, r) => { let g = groups.get(colour); if (!g) groups.set(colour, g = []); g.push(x, y, r); };
 
-  /* ---------- Hero statue: ciphertext that decrypts into an engraving ---------- */
-
-  // The engraving itself is CSS (the ink image masked through line hatching). The canvas
-  // lays a sheet of hex ciphertext over it that clears top-down; a pointer lens
-  // re-encrypts the part of him under it.
-  const statue = $('[data-statue]');
-  if (statue) {
-    const canvas = $('.statue-canvas', statue);
+  if (!reduce) $$('[data-dots]').forEach(box => {
+    const img = $('img', box);
+    const canvas = el('canvas');
+    canvas.setAttribute('aria-hidden', 'true');
+    box.append(canvas);
+    box.classList.add('wait');
     const ctx = canvas.getContext('2d');
-    const img = new Image();
-    img.src = '/assets/harpocrates-ink.webp';
-    let grid = null;
-    let ink = inkColor();
-    let paper = getComputedStyle(root).getPropertyValue('--paper').trim();
-    let t0 = 0;
-    const lens = { x: -999, y: -999, k: 0, target: 0 };
-    let running = false;
+    let map = null, arrived = false, running = false, t0 = 0;
 
-    const layout = () => {
-      if (!img.naturalWidth) return;
-      const box = canvas.getBoundingClientRect();
-      if (!box.width || !box.height) return;
-      const dpr = Math.min(devicePixelRatio || 1, 2);
-      canvas.width = Math.round(box.width * dpr);
-      canvas.height = Math.round(box.height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      // Same placement as the CSS mask: contain, centred, at the bottom.
-      const s = Math.min(box.width / img.naturalWidth, box.height / img.naturalHeight);
-      const dw = img.naturalWidth * s, dh = img.naturalHeight * s;
-      const cw = clamp(Math.round(dw / 64), 6, 11);
-      const ch = Math.round(cw * 1.25);
-      const cols = Math.ceil(dw / cw), rows = Math.ceil(dh / ch);
-      const off = document.createElement('canvas');
-      off.width = cols; off.height = rows;
-      const o = off.getContext('2d', { willReadFrequently: true });
-      o.drawImage(img, 0, 0, cols, rows);
-      const data = o.getImageData(0, 0, cols, rows).data;
-      const v = new Float32Array(cols * rows);
-      const reveal = new Float32Array(cols * rows);
-      for (let i = 0; i < v.length; i++) {
-        v[i] = data[i * 4 + 3] / 255;
-        reveal[i] = 300 + (((i / cols) | 0) / rows) * 1300 + Math.random() * 700;
-      }
-      grid = { cols, rows, cw, ch, ox: (box.width - dw) / 2, oy: box.height - dh, v, reveal, w: box.width, h: box.height };
+    const size = () => {
+      const w = img.clientWidth, h = img.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      canvas.style.width = `${w}px`; canvas.style.height = `${h}px`;
+      const k = canvas.width / map.cols;
+      ctx.setTransform(k, 0, 0, k, 0, 0);
     };
-
-    const draw = now => {
-      if (!grid) return false;
-      const { cols, rows, cw, ch, ox, oy, v, reveal, w, h } = grid;
-      ctx.clearRect(0, 0, w, h);
-      ctx.font = `600 ${Math.round(ch * .9)}px ui-monospace, "SF Mono", Menlo, monospace`;
-      ctx.textBaseline = 'top';
-      const t = now - t0;
-      const R = Math.max(70, cw * 9), R2 = R * R;
-      const cells = [];
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const i = r * cols + c;
-          if (v[i] < .06) continue;
-          const x = ox + c * cw, y = oy + r * ch;
-          let on = !reduce && t < reveal[i];
-          if (!on && lens.k > .01) {
-            const dx = x - lens.x, dy = y - lens.y, d2 = dx * dx + dy * dy;
-            if (d2 < R2 && Math.random() < lens.k * (1 - d2 / R2) * 1.4) on = true;
-          }
-          if (on) cells.push(x, y, v[i]);
+    const frame = now => {
+      ctx.clearRect(0, 0, map.cols, map.rows);
+      const under = new Map(), over = new Map();
+      let busy = false;
+      if (!arrived) {
+        const t = now - t0;
+        for (const p of map.dots) {
+          const age = t - p.wait;
+          if (age < 260) busy = true;
+          if (age < 0) continue;
+          if (age < 260) { put(over, rnd(PALETTE), p.x, p.y, .2 + .24 * Math.min(1, age / 160)); continue; }
+          if (p.o) put(under, p.o, p.x, p.y, .47);
+          put(over, p.c, p.x, p.y, p.r);
+        }
+        if (!busy) { arrived = true; box.classList.remove('wait'); ctx.clearRect(0, 0, map.cols, map.rows); running = false; return; }
+      } else {
+        for (const p of map.dots) {
+          if (p.heat < .04) { p.heat = 0; continue; }
+          busy = true;
+          if (Math.random() < p.heat * 1.5) put(over, rnd(PALETTE), p.x, p.y, .5);
+          p.heat *= .9;
         }
       }
-      if (!cells.length) return false;
-      ctx.fillStyle = paper;
-      for (let j = 0; j < cells.length; j += 3) ctx.fillRect(cells[j], cells[j + 1], cw, ch);
-      ctx.fillStyle = ink;
-      for (let j = 0; j < cells.length; j += 3) {
-        ctx.globalAlpha = .35 + .65 * cells[j + 2];
-        ctx.fillText(rnd(HEX), cells[j] + cw * .12, cells[j + 1] + ch * .08);
-      }
-      ctx.globalAlpha = 1;
-      return true;
+      paint(ctx, under); paint(ctx, over);
+      if (busy) requestAnimationFrame(frame); else running = false;
     };
+    const kick = () => { if (!running) { running = true; requestAnimationFrame(frame); } };
 
-    const loop = now => {
-      lens.k += (lens.target - lens.k) * .14;
-      const busy = draw(now);
-      if (busy || Math.abs(lens.target - lens.k) > .01) requestAnimationFrame(loop);
-      else running = false;
-    };
-    const kick = () => { if (!running && !reduce) { running = true; requestAnimationFrame(loop); } };
-
-    if (!reduce) {
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
       img.decode().then(() => {
-        layout();
+        map = readDots(img);
+        map.dots.forEach(p => { p.wait = p.y / map.rows * 620 + Math.random() * 380; });
+        size();
         t0 = performance.now();
         kick();
-      }).catch(() => { /* the engraving shows on its own */ });
-      new ResizeObserver(() => { layout(); kick(); }).observe(canvas);
-      matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-        ink = inkColor();
-        paper = getComputedStyle(root).getPropertyValue('--paper').trim();
-      });
-      if (finePointer) {
-        $('.statue-hint', statue).hidden = false;
-        statue.addEventListener('pointermove', e => {
-          const b = canvas.getBoundingClientRect();
-          lens.x = e.clientX - b.left; lens.y = e.clientY - b.top; lens.target = 1;
-          kick();
-        });
-        statue.addEventListener('pointerleave', () => { lens.target = 0; kick(); });
-      }
-    }
-  }
+      }).catch(() => box.classList.remove('wait'));   // the picture shows on its own
+    }, { threshold: .12 });
+    io.observe(box);
 
-  /* ---------- The film: a scripted product demo with an edit-style deck ---------- */
+    if (finePointer) box.addEventListener('pointermove', e => {
+      if (!arrived) return;
+      if (Math.abs(canvas.clientWidth - img.clientWidth) > 1) size();
+      const b = img.getBoundingClientRect(), k = b.width / map.cols;
+      const x = (e.clientX - b.left) / k, y = (e.clientY - b.top) / k, R = Math.max(2.4, map.cols * .085);
+      for (const p of map.dots) {
+        const d = Math.hypot(p.x - x, p.y - y);
+        if (d < R) p.heat = Math.max(p.heat, 1 - d / R);
+      }
+      kick();
+    });
+  });
+
+  /* ---------- The film: a scripted product demo with tabs and a row of dots to scrub ---------- */
 
   const film = $('[data-film]');
   if (film) {
@@ -214,13 +176,8 @@
     const chapters = $('[data-chapters]', film);
     const title = $('.deck-title', film);
     const meta = $('.deck-meta', film);
-    const now = $('[data-now]', film);
     const time = $('[data-time]', film);
-    const clips = $('[data-clips]', film);
-    const wave = $('[data-wave]', film);
-    const head = $('[data-head]', film);
     const timeline = $('[data-timeline]', film);
-    title.removeAttribute('aria-live');
 
     // Prepare every timed element once.
     const prep = scenes.map(scene => {
@@ -269,30 +226,18 @@
       return { timed, typed, streams, presses, hits, cursors };
     });
 
-    // Deck: chapters, clips and a waveform.
+    // Tabs, and a row of dots that fills as the film plays; the first dot of each scene is darker.
     scenes.forEach((s, i) => {
       const li = el('li');
-      const b = el('button');
+      const b = el('button', '', s.dataset.chapter);
       b.type = 'button';
-      b.append(el('span', '', String(i + 1).padStart(2, '0')), s.dataset.chapter);
       b.addEventListener('click', () => jump(i));
       li.append(b);
       chapters.append(li);
-      const c = el('span', '', `${String(i + 1).padStart(2, '0')} ${s.dataset.chapter}`);
-      c.style.flexGrow = durs[i];
-      clips.append(c);
     });
     const chapterBtns = $$('button', chapters);
-    const clipEls = [...clips.children];
-    let seed = 7;
-    const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    const bars = Array.from({ length: 120 }, (_, i) => {
-      const b = el('i');
-      const beat = Math.abs(Math.sin(i * .9)) * .5 + rand() * .5;
-      b.style.height = `${(12 + beat * 88).toFixed(0)}%`;
-      wave.append(b);
-      return b;
-    });
+    const bars = Array.from({ length: innerWidth < 800 ? 48 : 96 }, () => { const d = el('i'); timeline.append(d); return d; });
+    starts.forEach(s => bars[Math.ceil(s / total * bars.length)]?.classList.add('cut'));
 
     let t = 0, playing = false, last = 0, current = -1, userPaused = false, inView = false;
 
@@ -309,7 +254,9 @@
         if (j === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
       });
       const s = scenes[i];
-      now.textContent = String(i + 1).padStart(2, '0');
+      // Keep the current tab in view where the row scrolls, without moving the page.
+      const tab = chapterBtns[i];
+      chapters.scrollTo({ left: tab.offsetLeft - chapters.offsetLeft - (chapters.clientWidth - tab.offsetWidth) / 2, behavior: 'smooth' });
       title.textContent = s.dataset.title;
       meta.replaceChildren(...s.dataset.meta.split(';').map(pair => {
         const [k, v] = pair.split('|');
@@ -362,11 +309,8 @@
         const clicking = clicks.some(c => lt >= c && lt < c + 450);
         if (clicking !== e.classList.contains('click')) e.classList.toggle('click', clicking);
       });
-      // Deck
       const frac = tt / total;
-      head.style.left = `${(frac * 100).toFixed(3)}%`;
-      clipEls.forEach((c, j) => { c.classList.toggle('on', j === i); c.classList.toggle('done', j < i); });
-      const cut = Math.floor(frac * bars.length);
+      const cut = Math.round(frac * bars.length);
       bars.forEach((b, j) => b.classList.toggle('past', j < cut));
       const secs = Math.floor(tt / 1000);
       time.textContent = `00:${String(secs).padStart(2, '0')} / 00:${String(Math.round(total / 1000)).padStart(2, '0')}`;
@@ -541,7 +485,7 @@
     fit.hidden = false;
     const opts = $$('[data-gb]', fit);
     const out = $('.fit-out', fit);
-    const models = $$('.models li');
+    const models = $$('.models > li');
     const apply = b => {
       const gb = Number(b.dataset.gb);
       opts.forEach(o => o.setAttribute('aria-pressed', String(o === b)));
