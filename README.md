@@ -42,6 +42,12 @@ version, size and SHA-256 in the Start section and the two download links in
 `index.html`. Until the app is signed with a Developer ID and notarized, the questions explain
 how to open it the first time.
 
+## Privacy policy
+
+`privacy/index.html` is the policy of ClawBrick on the Mac App Store. The app and the store page
+link to https://clawbrick.com/privacy, so keep that address. Its text is kept in step with
+`desktop/appstore/PRIVACY.md` in COCO-infra.
+
 ## Brand assets
 
 | File | Use |
