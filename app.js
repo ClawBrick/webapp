@@ -506,7 +506,7 @@
   $$('pre[data-copy]').forEach(pre => {
     const b = el('button', 'copy', 'Copy');
     b.type = 'button';
-    b.setAttribute('aria-label', 'Copy commands');
+    b.setAttribute('aria-label', pre.dataset.copyLabel || 'Copy commands');
     b.addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(pre.dataset.copy); b.textContent = 'Copied'; }
       catch { b.textContent = 'Select to copy'; }

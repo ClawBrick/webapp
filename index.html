@@ -18,8 +18,8 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/Newsreader-Latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/InterTight-Latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css">
-  <script src="/app.js" defer></script>
+  <link rel="stylesheet" href="/styles.css?v=2">
+  <script src="/app.js?v=2" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -104,7 +104,7 @@
         <div class="scene s-open" data-dur="5600" data-chapter="Lock" data-title="Your secrets stay on this Mac." data-meta="Files|contracts, notes, salaries;Uploaded|0 bytes;Where|your machine">
           <div class="prop prop-doc" data-at="0" data-out="900"><b>msa_acme_v3.md</b><i></i><i></i><i class="s"></i><i></i></div>
           <div class="prop prop-note" data-at="900" data-out="1800"><b>patient_notes.txt</b><span>BP 142/91. Start lisinopril, review in 2 weeks.</span></div>
-          <div class="prop prop-sheet" data-at="1800" data-out="2700"><b>salaries_2027.xlsx</b><span class="grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+          <div class="prop prop-sheet" data-at="1800" data-out="2700"><b>salaries_2027.csv</b><span class="grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
           <p class="kin" data-at="0" data-out="900">Your contract.</p>
           <p class="kin" data-at="900" data-out="1800">Your patient notes.</p>
           <p class="kin" data-at="1800" data-out="2700">Your salaries.</p>
@@ -305,7 +305,7 @@
       <div class="flow-in">
         <p class="flow-k">COCO reads</p>
         <ul>
-          <li><img src="/assets/dots/i-doc.svg" width="27" height="30" alt=""><b>Contracts</b>msa_acme_v3.md</li><li><img src="/assets/dots/i-finance.svg" width="33" height="30" alt=""><b>Salaries</b>salaries_2027.xlsx</li>
+          <li><img src="/assets/dots/i-doc.svg" width="27" height="30" alt=""><b>Contracts</b>msa_acme_v3.md</li><li><img src="/assets/dots/i-finance.svg" width="33" height="30" alt=""><b>Salaries</b>salaries_2027.csv</li>
           <li><img src="/assets/dots/i-health.svg" width="27" height="30" alt=""><b>Patient notes</b>patient_notes.txt</li><li><img src="/assets/dots/i-board.svg" width="33" height="30" alt=""><b>Board papers</b>Forecasts and memos</li>
           <li><img src="/assets/dots/i-notes.svg" width="33" height="30" alt=""><b>Obsidian vault</b>Read only</li><li><img src="/assets/dots/i-memory.svg" width="27" height="30" alt=""><b>Its own memory</b>Encrypted, forgettable</li>
         </ul>
@@ -326,6 +326,34 @@
           <li><span>Your agent</span>A receipt. It saw 0 bytes of the file</li>
           <li><span>Your disk</span>The report, sealed with AES-256-GCM</li>
           <li class="no"><span>The internet</span>Blocked. There is no route out</li>
+        </ul>
+      </div>
+    </div>
+
+    <div id="agents" class="agents" aria-labelledby="agents-title">
+      <div class="agents-head">
+        <h3 id="agents-title" class="display">Connect Claude Code or Codex</h3>
+        <p class="sub">The Mac app has a built-in MCP server. It is off until you switch it on.</p>
+      </div>
+      <ol class="agents-steps">
+        <li><h4>Switch it on</h4>
+          <p>In COCO, open <b>Settings › Coding agents</b> and turn on <b>Let agents ask for private work</b>.</p></li>
+        <li><h4>Add COCO to your agent</h4>
+          <p>Run the line for your agent once in Terminal, then start a new session in it.</p>
+          <p class="agents-k">Claude Code</p>
+<pre data-copy="claude mcp add --scope user coco -- /Applications/ClawBrick-COCO.app/Contents/MacOS/coco-desktop --mcp" data-copy-label="Copy the Claude Code command"><code>claude mcp add --scope user coco <span class="nb">--</span> /Applications/ClawBrick-COCO.app/Contents/MacOS/coco-desktop <span class="nb">--mcp</span></code></pre>
+          <p class="agents-k">Codex</p>
+<pre data-copy="codex mcp add coco -- /Applications/ClawBrick-COCO.app/Contents/MacOS/coco-desktop --mcp" data-copy-label="Copy the Codex command"><code>codex mcp add coco <span class="nb">--</span> /Applications/ClawBrick-COCO.app/Contents/MacOS/coco-desktop <span class="nb">--mcp</span></code></pre></li>
+        <li><h4>Ask, then allow</h4>
+          <p>Tell your agent: “With COCO, list the deadlines in contracts/supply.md. Don’t open the file yourself.”</p>
+          <p>COCO shows you the instruction and every file it would read. Nothing is read until you press <b>Allow</b>.</p></li>
+      </ol>
+      <div class="agents-limits">
+        <h4>Good to know</h4>
+        <ul>
+          <li>The agent gets a receipt. It gets the answer only if you tick that for the task.</li>
+          <li>COCO has to be open. Files must be plain text, up to 2 MB each and 50 per task.</li>
+          <li>COCO can’t stop an agent from opening a file itself. Block private files in the agent’s own settings too.</li>
         </ul>
       </div>
     </div>
@@ -440,6 +468,10 @@
         <ul><li>33 GB download</li><li>Mixture of experts, about 3B active</li></ul></li>
     </ul>
     <p class="fine models-note">Each dot is 1 GB of memory. Optional: Qwen3 Embedding 0.6B, a 0.64 GB download that finds notes by meaning.</p>
+    <div class="own">
+      <h3 class="mid">Or use your own model</h3>
+      <p>Paste a Hugging Face link to a GGUF chat model, or pick a <code>.gguf</code> file on your Mac. COCO checks its fingerprint, stores it encrypted and runs it under the same seal. We haven’t reviewed models you add, so choose ones you trust.</p>
+    </div>
   </div>
 </section>
 
@@ -531,7 +563,7 @@
         <p>Say less. Prove more.</p>
       </div>
       <nav aria-label="Footer">
-        <div><p>Product</p><a href="#film">See it work</a><a href="#use-cases">Use cases</a><a href="#models">Models</a><a href="#start">Download</a></div>
+        <div><p>Product</p><a href="#film">See it work</a><a href="#use-cases">Use cases</a><a href="#agents">Coding agents</a><a href="#models">Models</a><a href="#start">Download</a></div>
         <div><p>Security</p><a href="#how">How it works</a><a href="#try">Try to fool it</a><a href="#proof">Compare</a><a href="#questions">Limits</a></div>
       </nav>
     </div>
